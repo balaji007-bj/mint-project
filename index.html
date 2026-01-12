@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RoadHazeX</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+</head>
+
+<body>
+
+    <main id="app">
+        <!-- Sidebar Navigation -->
+        <div id="menu-overlay" onclick="toggleSidebar()"></div>
+        <nav id="sidebar">
+            <div class="profile-section">
+                <div class="avatar">U</div>
+                <div class="user-info">
+                    <h4>User</h4>
+                    <p>user@example.com</p>
+                </div>
+            </div>
+            <ul class="nav-links">
+                <li onclick="navigateTo('home'); toggleSidebar()"><span class="material-icons-round">home</span> Home
+                </li>
+                <li onclick="navigateTo('map'); toggleSidebar()"><span class="material-icons-round">map</span> Hazard
+                    Map</li>
+                <li onclick="navigateTo('report'); toggleSidebar()"><span
+                        class="material-icons-round">add_a_photo</span> Report Hazard</li>
+                <li onclick="toggleSidebar()"><span class="material-icons-round">history</span> My Reports</li>
+                <li onclick="toggleSidebar()"><span class="material-icons-round">settings</span> Settings</li>
+            </ul>
+            <div class="logout-section">
+                <button class="btn secondary logout-btn"><span class="material-icons-round">logout</span>
+                    Logout</button>
+            </div>
+        </nav>
+
+        <!-- Home Screen -->
+        <section id="home-screen" class="screen active">
+            <div class="home-header">
+                <button class="icon-btn" onclick="toggleSidebar()">
+                    <span class="material-icons-round">menu</span>
+                </button>
+            </div>
+
+            <div class="circle-menu-container">
+                <button class="circle-btn btn-report" onclick="navigateTo('report')">
+                    Report<br>Hazard
+                </button>
+                <button class="circle-btn btn-map" onclick="navigateTo('map')">
+                    Smart<br>Map
+                </button>
+            </div>
+        </section>
+
+        <!-- Report Hazard Screen -->
+        <section id="report-screen" class="screen">
+            <div class="header">
+                <button class="icon-btn" onclick="navigateTo('home')">
+                    <span class="material-icons-round">arrow_back</span>
+                </button>
+                <h2>Report Hazard</h2>
+            </div>
+
+            <div class="glass-card form-card">
+                <div class="upload-area" onclick="initCamera(event)">
+                    <div id="camera-placeholder">
+                        <span class="material-icons-round camera-icon">photo_camera</span>
+                        <p>Tap to Open Camera</p>
+                    </div>
+                    <video id="camera-feed" autoplay playsinline
+                        style="display:none; width: 100%; height: 100%; object-fit: cover; border-radius: 12px;"></video>
+
+                    <!-- Shutter Button -->
+                    <div id="capture-btn" class="capture-btn-overlay" style="display: none;"
+                        onclick="capturePhotoEvent(event)">
+                        <div class="capture-btn-inner"></div>
+                    </div>
+
+                    <canvas id="photo-canvas" style="display:none;"></canvas>
+                    <img id="photo-preview"
+                        style="display:none; width: 100%; height: 100%; object-fit: cover; border-radius: 12px;">
+                </div>
+
+                <div class="form-group">
+                    <label>Hazard Type</label>
+                    <select id="hazard-type">
+                        <option value="" disabled selected>Select Hazard Type</option>
+                        <option value="" disabled>--- ROAD HAZARDS CATEGORY 🚦 ---</option>
+
+                        <optgroup label="1. Road Infrastructure Hazards">
+                            <option value="Potholes">Potholes</option>
+                            <option value="Road Cracks">Road cracks</option>
+                            <option value="Uneven Roads">Uneven roads</option>
+                            <option value="Damaged Manholes">Damaged manholes</option>
+                            <option value="Road Subsidence">Road subsidence</option>
+                        </optgroup>
+
+                        <optgroup label="2. Traffic System Hazards">
+                            <option value="Non-functioning Traffic Signal">Non-functioning traffic signals</option>
+                            <option value="Broken/Bent Traffic Sign">Broken or bent traffic signs</option>
+                            <option value="Non-working Street Light">Non-working street lights</option>
+                            <option value="Missing Signboard">Missing signboards</option>
+                            <option value="Improper Barricade">Improperly placed barricades</option>
+                        </optgroup>
+
+                        <optgroup label="3. Environmental Hazards">
+                            <option value="Fallen Tree/Branch">Fallen trees or branches</option>
+                            <option value="Debris">Debris on road</option>
+                        </optgroup>
+
+                        <optgroup label="4. Emergency Hazards">
+                            <option value="Accident">Road accidents</option>
+                            <option value="Fire Incident">Fire incidents</option>
+                            <option value="Medical Emergency">Medical emergencies on road</option>
+                            <option value="Fuel Spill">Fuel spills</option>
+                        </optgroup>
+
+                        <optgroup label="5. Climatic Hazards">
+                            <option value="Waterlogging/Flood">Waterlogging / flooded roads</option>
+                            <option value="Low Visibility">Low visibility zones</option>
+                        </optgroup>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Location</label>
+                    <div class="location-detect">
+                        <span class="material-icons-round">my_location</span>
+                        <span>Browsing Location... (Auto-detected)</span>
+                    </div>
+                </div>
+
+                <button class="btn primary submit-btn" onclick="submitReport()">Submit Report</button>
+            </div>
+        </section>
+
+        <!-- Map Screen -->
+        <section id="map-screen" class="screen">
+            <div class="map-container">
+                <div id="map"></div>
+
+                <!-- Mock Map Header -->
+                <div class="map-overlay-top">
+                    <button class="icon-btn glass-btn" onclick="toggleSidebar()">
+                        <span class="material-icons-round">menu</span>
+                    </button>
+                    <!-- Search bar mock -->
+                    <div class="glass-input">
+                        <span class="material-icons-round">search</span>
+                        <span>Search destination...</span>
+                    </div>
+                </div>
+
+                <!-- Hazard Alert Overlay -->
+                <div id="hazard-alert" class="glass-card hazard-alert hidden">
+                    <div class="alert-content">
+                        <span class="material-icons-round alert-icon">warning</span>
+                        <div>
+                            <h3>Hazard Ahead</h3>
+                            <p>Drive Safe - Pothole reported</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Navigation Modal -->
+                <div id="route-modal" class="glass-card modal hidden">
+                    <h3>Where to go?</h3>
+                    <div class="form-group">
+                        <input type="text" id="destination-input" placeholder="Enter destination..."
+                            class="glass-input-field">
+                    </div>
+                    <div class="modal-actions">
+                        <button class="btn secondary" onclick="closeRouteModal()">Cancel</button>
+                        <button class="btn primary" onclick="startNavigation()">Go</button>
+                    </div>
+                </div>
+
+                <!-- Bottom Action -->
+                <div class="map-overlay-bottom">
+                    <button class="btn primary route-btn" onclick="getSafeRoute()">Get Safe Route</button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script src="script.js"></script>
+</body>
+
+</html>
